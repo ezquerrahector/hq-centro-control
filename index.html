@@ -7905,9 +7905,7 @@ async function generarMinuta() {
 
 async function _generarMinutaOpenAI(note, apiKey, btn, minutaDiv) {
 
-  const prompt = `Eres un redactor ejecutivo corporativo experto. Tu única tarea es convertir las notas crudas de una reunión en una minuta ejecutiva profesional en español.
-
-REGLA FUNDAMENTAL: No inventes, no supongas, no agregues información que no esté explícitamente en las notas originales. Si algo no está claro en las notas, redáctalo tal como aparece pero con mejor gramática. Nunca cambies el sentido de lo que dijo alguien.
+  const prompt = `Eres un redactor ejecutivo corporativo experto. Tu tarea es tomar las notas crudas de una reunión y transformarlas en una minuta ejecutiva profesional en español, mejorando la redacción para que suene formal, clara y bien estructurada.
 
 DATOS DE LA REUNIÓN:
 - Asunto: \${note.title || 'Reunión de trabajo'}
@@ -7915,18 +7913,21 @@ DATOS DE LA REUNIÓN:
 - Participantes: \${(note.participants||[]).join(', ') || 'No especificados'}
 \${(note.tags||[]).length ? '- Temas: ' + note.tags.join(', ') : ''}
 
-NOTAS ORIGINALES DE LA REUNIÓN (respétalas fielmente):
+NOTAS DE LA REUNIÓN:
 \${note.body}
 
-INSTRUCCIONES ESTRICTAS:
-1. FIDELIDAD AL ORIGINAL: Cada participante mencionado en las notas debe aparecer con exactamente lo que dijo o propuso. No condensar ni omitir puntos de ningún participante.
-2. REDACCIÓN: Mejora ortografía y gramática únicamente, conserva el significado exacto. Usa tercera persona: "Roberto expuso...", "Daniela comentó...", "Andrea señaló...".
-3. ESTRUCTURA: Organiza en secciones con encabezados en MAYÚSCULAS. Sin #, sin *, sin emojis en el cuerpo.
-4. TEMAS TRATADOS: Agrupa por tema. Cada tema lleva una sección numerada con sub-viñetas con guión ( - ) para los puntos específicos. Si dentro de un punto hay sub-puntos o ejemplos, indéntalos con dos espacios y guión.
-5. ACUERDOS: Lista numerada. Incluye responsable y plazo solo cuando las notas lo mencionen explícitamente. No agregues responsables ni fechas inventadas.
-6. Sin saludos, despedidas ni frases introductorias.
+INSTRUCCIONES:
+1. MEJORA LA REDACCIÓN: Corrige ortografía, gramática y estilo. Transforma el lenguaje informal en tono ejecutivo formal, sin perder el significado original.
+2. PRESERVA EL CONTENIDO: No omitas, no inventes ni cambies el contexto de lo que dijo cada persona. Si algo no está claro, mejora la redacción pero conserva la idea original.
+3. PARTICIPANTES EN NEGRITAS: Cada vez que menciones a un participante, escribe su nombre en negritas seguido de lo que expuso. Ejemplo: **Roberto** expuso su preocupación respecto a..., **Daniela** comentó que...
+4. TERCERA PERSONA: Redacta siempre en tercera persona. Ejemplos: "Roberto expuso...", "Daniela comentó...", "Andrea señaló...", "Cristian compartió...".
+5. TODOS LOS PARTICIPANTES: Cada persona mencionada en las notas debe aparecer en la minuta con todos sus puntos. No condensar ni omitir a ningún participante.
+6. ESTRUCTURA: Encabezados de sección en MAYÚSCULAS. Sin #, sin *, sin emojis en el cuerpo del texto.
+7. TEMAS TRATADOS: Agrupa por tema con sección numerada. Usa sub-viñetas con guión ( - ) para los puntos de cada tema. Si hay sub-puntos, indéntalos con dos espacios y guión.
+8. ACUERDOS: Lista numerada. Incluye responsable y plazo únicamente cuando las notas lo mencionen. No inventes fechas ni responsables.
+9. Sin saludos, despedidas ni frases introductorias como "A continuación se presenta...".
 
-ESTRUCTURA DE SALIDA (respeta exactamente este formato):
+ESTRUCTURA DE SALIDA:
 MINUTA DE REUNIÓN
 
 Fecha: [fecha]
@@ -7934,21 +7935,21 @@ Participantes: [lista completa]
 
 TEMAS TRATADOS
 
-1. [NOMBRE DEL TEMA EN MAYÚSCULAS]
-   - [punto específico de ese tema]
+1. [NOMBRE DEL TEMA]
+   - **Nombre** expuso/comentó/señaló que [punto mejorado]
      - [sub-punto si aplica]
-   - [otro punto del mismo tema]
+   - **Nombre** agregó que [punto]
 
-2. [SIGUIENTE TEMA EN MAYÚSCULAS]
-   - [puntos]
+2. [SIGUIENTE TEMA]
+   - [puntos con nombres en negritas]
 
 ACUERDOS Y COMPROMISOS
 
-1. [acuerdo — Responsable: Nombre — Plazo: solo si se mencionó]
+1. [acuerdo — Responsable: Nombre — Plazo: solo si se mencionó en las notas]
 2. [acuerdo]
 
 OBSERVACIONES
-[Solo si hay puntos que no encajan arriba. Omite esta sección si no hay nada relevante.]`;
+[Solo si hay puntos relevantes que no encajan arriba. Omite esta sección si no aplica.]`;
 
   try {
     const response = await fetch('https://api.anthropic.com/v1/messages', {
@@ -7961,7 +7962,7 @@ OBSERVACIONES
       body: JSON.stringify({
         model:'claude-sonnet-4-20250514',
         max_tokens:3000,
-        system:'Eres un redactor ejecutivo corporativo experto en minutas de reunión. Redactas en español de México con tono formal y preciso. NUNCA inventas información, NUNCA cambias el contexto de lo que dijo alguien, SIEMPRE respetas fielmente las notas originales.',
+        system:'Eres un redactor ejecutivo corporativo experto en minutas de reunión. Redactas en español de México con tono formal, claro y profesional. Mejoras la redacción y el estilo de las notas crudas para que suenen ejecutivas, pero NUNCA cambias el contexto ni el significado de lo que dijo cada persona, y NUNCA inventas información que no esté en las notas originales.',
         messages:[
           {role:'user', content:prompt}
         ]
