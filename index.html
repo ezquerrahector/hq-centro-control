@@ -7529,6 +7529,50 @@ function toggleNoteToolbar() {
   if(btn) btn.textContent = isOpen ? '✕ Cerrar' : '··· Más';
 }
 
+// ── EDITOR ENRIQUECIDO DE NOTAS ──
+function autoSaveNoteRich() {
+  _noteUnsaved = true;
+  const btn = document.getElementById('btnSaveNote');
+  if(btn) { btn.style.background='#e0a752'; btn.textContent='💾 Guardar*'; }
+}
+
+function noteCmd(cmd) {
+  document.execCommand(cmd, false, null);
+  document.getElementById('noteBody').focus();
+  autoSaveNoteRich();
+}
+
+function noteColor(color) {
+  if(!color) { document.execCommand('removeFormat', false, null); }
+  else { document.execCommand('foreColor', false, color); }
+  document.getElementById('noteBody').focus();
+  autoSaveNoteRich();
+}
+
+function noteClearFormat() {
+  document.execCommand('removeFormat', false, null);
+  document.getElementById('noteBody').focus();
+  autoSaveNoteRich();
+}
+
+function handleNoteBodyKeydown(e) {
+  // Tab key: indent list items
+  if(e.key === 'Tab') {
+    e.preventDefault();
+    document.execCommand(e.shiftKey ? 'outdent' : 'indent', false, null);
+  }
+}
+
+// Cargar nota en el editor enriquecido
+function loadNoteBodyContent(html) {
+  const el = document.getElementById('noteBody');
+  if(el) el.innerHTML = html || '';
+}
+
+function autoSaveNote() {
+  autoSaveNoteRich();
+}
+
 function autoSaveNote() {
   // Solo marcar como no guardado visualmente
   _noteUnsaved = true;
@@ -7553,7 +7597,7 @@ function flushSaveNote() {
   const titleEl = document.getElementById('noteTitle');
   const bodyEl  = document.getElementById('noteBody');
   if(titleEl) note.title = titleEl.value.trim();
-  if(bodyEl)  note.body  = bodyEl.value;
+  if(bodyEl)  note.body  = bodyEl.innerHTML;
   note.updatedAt = nowISOLocal();
   fbSaveNote(note);
 }
@@ -7688,26 +7732,16 @@ function quickAddEventFromNote() {
 function insertAgreementLine() {
   const bodyEl = document.getElementById('noteBody');
   if(!bodyEl) return;
-  const pos = bodyEl.selectionStart;
-  const before = bodyEl.value.slice(0, pos);
-  const after  = bodyEl.value.slice(pos);
-  const line = '\n✅ ACUERDO: ';
-  bodyEl.value = before + line + after;
-  bodyEl.selectionStart = bodyEl.selectionEnd = pos + line.length;
   bodyEl.focus();
-  autoSaveNote();
+  document.execCommand('insertHTML', false, '<br><strong>✅ ACUERDO:</strong>&nbsp;');
+  autoSaveNoteRich();
 }
 function insertActionLine() {
   const bodyEl = document.getElementById('noteBody');
   if(!bodyEl) return;
-  const pos = bodyEl.selectionStart;
-  const before = bodyEl.value.slice(0, pos);
-  const after  = bodyEl.value.slice(pos);
-  const line = '\n📌 PENDIENTE: ';
-  bodyEl.value = before + line + after;
-  bodyEl.selectionStart = bodyEl.selectionEnd = pos + line.length;
   bodyEl.focus();
-  autoSaveNote();
+  document.execCommand('insertHTML', false, '<br><strong>📌 PENDIENTE:</strong>&nbsp;');
+  autoSaveNoteRich();
 }
 
 // ── Dictado de voz (Web Speech API) ──
@@ -7743,7 +7777,7 @@ function toggleVoice() {
     }
     if(final) {
       const bodyEl = document.getElementById('noteBody');
-      if(bodyEl){ bodyEl.value += (bodyEl.value?'\n':'')+final.trim(); autoSaveNote(); }
+      if(bodyEl){ bodyEl.focus(); document.execCommand('insertHTML',false,'<br>'+final.trim()); autoSaveNoteRich(); }
     }
     if(interimSpan) interimSpan.textContent = interim ? '🎙️ '+interim : '';
   };
@@ -7793,31 +7827,52 @@ function copyNoteAsText() {
 
 function copyMinutaText() {
   const note = notes.find(n=>Number(n.id)===Number(_activeNoteId));
-  if(!note||!note.minutaText) return;
-  // Generar texto limpio para correo (sin markdown, sin emojis)
-  const clean = note.minutaText
-    .replace(/^#{1,3}\s*/gm, '')
-    .replace(/\*\*(.+?)\*\*/g, '$1')
-    .replace(/\*(.+?)\*/g, '$1')
-    .replace(/^---+$/gm, '─'.repeat(50))
-    .replace(/^[-–•]\s+/gm, '  ')
-    .replace(/[\u{1F300}-\u{1FFFF}]/gu, '')  // emojis unicode
-    .replace(/[\uD800-\uDFFF]/g, '')           // surrogates
-    .replace(/\n{3,}/g, '\n\n')
-    .trim();
-  // Encabezado corporativo
-  const header = [
-    'MINUTA DE REUNIÓN',
-    '─'.repeat(50),
-    'Asunto:        ' + (note.title || 'Reunión de trabajo'),
-    'Fecha:         ' + formatNoteDate(note.createdAt),
-    'Participantes: ' + ((note.participants||[]).join(', ') || 'No especificados'),
-    '─'.repeat(50),
-    ''
-  ].join('\n');
-  navigator.clipboard.writeText(header + clean)
-    .then(()=>toast('📋','Minuta copiada — lista para pegar en correo'))
-    .catch(()=>toast('⚠️','No se pudo copiar'));
+  if(!note||!note.minutaHtml) return;
+
+  // HTML con estilos inline para máxima compatibilidad con Outlook/Gmail
+  const styledHtml = `
+<div style="font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.7;color:#222;max-width:700px">
+  <p style="font-size:16px;font-weight:700;text-transform:uppercase;margin:0 0 4px 0;color:#111">Minuta de Reunión</p>
+  <hr style="border:none;border-top:2px solid #cccccc;margin:6px 0 10px 0"/>
+  <p style="margin:2px 0;font-size:12px;color:#555"><b>Asunto:</b> ${note.title || 'Reunión de trabajo'}</p>
+  <p style="margin:2px 0;font-size:12px;color:#555"><b>Fecha:</b> ${formatNoteDate(note.createdAt)}</p>
+  <p style="margin:2px 0;font-size:12px;color:#555"><b>Participantes:</b> ${(note.participants||[]).join(', ') || 'No especificados'}</p>
+  <hr style="border:none;border-top:1px solid #cccccc;margin:10px 0 14px 0"/>
+  <div style="font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.7">${note.minutaHtml
+    .replace(/<div class="mn-section-hdr">/g, '<p style="font-size:13px;font-weight:700;text-transform:uppercase;margin:16px 0 6px 0;color:#111;border-bottom:1px solid #ddd;padding-bottom:3px">')
+    .replace(/<\/div>/g, '</p>')
+    .replace(/<ul class="mn-ul">/g, '<ul style="margin:4px 0 8px 16px;padding:0">')
+    .replace(/<ul class="mn-subul">/g, '<ul style="margin:2px 0 4px 24px;padding:0;list-style-type:circle">')
+    .replace(/<li class="mn-li">/g, '<li style="margin:2px 0">')
+    .replace(/<li class="mn-subli">/g, '<li style="margin:1px 0;color:#444">')
+    .replace(/<div class="mn-item mn-numbered"><span class="mn-num">/g, '<p style="margin:3px 0"><b>')
+    .replace(/<\/span><span>/g, '</b> ')
+    .replace(/<p class="mn-p">/g, '<p style="margin:4px 0">')
+    .replace(/<div class="mn-sep"><\/div>/g, '<hr style="border:none;border-top:1px solid #ddd;margin:8px 0"/>')
+  }</div>
+</div>`;
+
+  // Copiar como HTML al portapapeles (compatible con Outlook y Gmail)
+  try {
+    const blob = new Blob([styledHtml], { type: 'text/html' });
+    const plainText = note.minutaText || '';
+    const clipItem = new ClipboardItem({
+      'text/html': blob,
+      'text/plain': new Blob([plainText], { type: 'text/plain' })
+    });
+    navigator.clipboard.write([clipItem])
+      .then(()=>toast('📋','Minuta copiada — pégala en tu correo con Ctrl+V'))
+      .catch(()=>{
+        // Fallback: texto plano
+        navigator.clipboard.writeText(plainText)
+          .then(()=>toast('📋','Copiada como texto plano'))
+          .catch(()=>toast('⚠️','No se pudo copiar'));
+      });
+  } catch(e) {
+    navigator.clipboard.writeText(note.minutaText||'')
+      .then(()=>toast('📋','Copiada como texto plano'))
+      .catch(()=>toast('⚠️','No se pudo copiar'));
+  }
 }
 
 // ── GENERAR MINUTA CON IA ──
@@ -7850,59 +7905,71 @@ async function generarMinuta() {
 
 async function _generarMinutaOpenAI(note, apiKey, btn, minutaDiv) {
 
-  const prompt = `Eres un asistente experto en redacción corporativa. Tu tarea es mejorar y estructurar las notas de una reunión para convertirlas en una minuta ejecutiva profesional en español, lista para distribuirse por correo electrónico.
+  const prompt = `Eres un redactor ejecutivo corporativo experto. Tu única tarea es convertir las notas crudas de una reunión en una minuta ejecutiva profesional en español.
+
+REGLA FUNDAMENTAL: No inventes, no supongas, no agregues información que no esté explícitamente en las notas originales. Si algo no está claro en las notas, redáctalo tal como aparece pero con mejor gramática. Nunca cambies el sentido de lo que dijo alguien.
 
 DATOS DE LA REUNIÓN:
-- Asunto: ${note.title || 'Reunión de trabajo'}
-- Fecha: ${formatNoteDate(note.createdAt)}
-- Participantes: ${(note.participants||[]).join(', ') || 'No especificados'}
-- Temas: ${(note.tags||[]).join(', ') || ''}
+- Asunto: \${note.title || 'Reunión de trabajo'}
+- Fecha: \${formatNoteDate(note.createdAt)}
+- Participantes: \${(note.participants||[]).join(', ') || 'No especificados'}
+\${(note.tags||[]).length ? '- Temas: ' + note.tags.join(', ') : ''}
 
-NOTAS DE LA REUNIÓN:
-${note.body}
+NOTAS ORIGINALES DE LA REUNIÓN (respétalas fielmente):
+\${note.body}
 
-INSTRUCCIONES DE REDACCIÓN:
-1. Mantén la esencia y todos los puntos del texto original. No omitas información relevante.
-2. Mejora la redacción donde sea necesario: corrige errores, unifica el tono y elimina repeticiones, pero sin cambiar el significado ni agregar información que no esté en las notas.
-3. Usa un tono formal, corporativo y directo. Redacta en tercera persona cuando describas lo que alguien dijo o solicitó (ej. "Roberto solicitó que...", "Héctor presentó...").
-4. Organiza el contenido en secciones con encabezados en MAYÚSCULAS y sin símbolos especiales (sin #, sin *, sin emojis).
-5. Dentro de cada sección, usa viñetas con guión ( - ) para listar puntos o acuerdos cuando haya más de uno. Si hay una lista de ejemplos o sugerencias dentro de un punto, indéntalos con dos espacios adicionales.
-6. Los compromisos o próximos pasos deben incluir al responsable y, si se mencionó, la fecha o plazo.
-7. Texto limpio: sin asteriscos, sin almohadillas (#), sin emojis en el cuerpo del texto.
-8. No incluyas saludos, despedidas, ni frases introductorias como "A continuación se presenta".
+INSTRUCCIONES ESTRICTAS:
+1. FIDELIDAD AL ORIGINAL: Cada participante mencionado en las notas debe aparecer con exactamente lo que dijo o propuso. No condensar ni omitir puntos de ningún participante.
+2. REDACCIÓN: Mejora ortografía y gramática únicamente, conserva el significado exacto. Usa tercera persona: "Roberto expuso...", "Daniela comentó...", "Andrea señaló...".
+3. ESTRUCTURA: Organiza en secciones con encabezados en MAYÚSCULAS. Sin #, sin *, sin emojis en el cuerpo.
+4. TEMAS TRATADOS: Agrupa por tema. Cada tema lleva una sección numerada con sub-viñetas con guión ( - ) para los puntos específicos. Si dentro de un punto hay sub-puntos o ejemplos, indéntalos con dos espacios y guión.
+5. ACUERDOS: Lista numerada. Incluye responsable y plazo solo cuando las notas lo mencionen explícitamente. No agregues responsables ni fechas inventadas.
+6. Sin saludos, despedidas ni frases introductorias.
 
-ESTRUCTURA ESPERADA:
+ESTRUCTURA DE SALIDA (respeta exactamente este formato):
 MINUTA DE REUNIÓN
-(Fecha, participantes)
+
+Fecha: [fecha]
+Participantes: [lista completa]
 
 TEMAS TRATADOS
-(Desarrollo de cada punto con buena redacción)
+
+1. [NOMBRE DEL TEMA EN MAYÚSCULAS]
+   - [punto específico de ese tema]
+     - [sub-punto si aplica]
+   - [otro punto del mismo tema]
+
+2. [SIGUIENTE TEMA EN MAYÚSCULAS]
+   - [puntos]
 
 ACUERDOS Y COMPROMISOS
-(Lista numerada o con viñetas, con responsable y plazo cuando aplique)
+
+1. [acuerdo — Responsable: Nombre — Plazo: solo si se mencionó]
+2. [acuerdo]
 
 OBSERVACIONES
-(Solo si hay puntos adicionales relevantes que no encajen en las secciones anteriores)`;
+[Solo si hay puntos que no encajan arriba. Omite esta sección si no hay nada relevante.]`;
 
   try {
-    const response = await fetch('https://api.openai.com/v1/chat/completions', {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
       method:'POST',
       headers:{
         'Content-Type':'application/json',
-        'Authorization': 'Bearer ' + apiKey.trim()
+        'anthropic-version': '2023-06-01',
+        'x-api-key': apiKey.trim()
       },
       body: JSON.stringify({
-        model:'gpt-4o-mini',
-        max_tokens:2500,
+        model:'claude-sonnet-4-20250514',
+        max_tokens:3000,
+        system:'Eres un redactor ejecutivo corporativo experto en minutas de reunión. Redactas en español de México con tono formal y preciso. NUNCA inventas información, NUNCA cambias el contexto de lo que dijo alguien, SIEMPRE respetas fielmente las notas originales.',
         messages:[
-          {role:'system', content:'Eres un asistente experto en redacción corporativa. Redactas minutas ejecutivas claras, completas y profesionales en español. Siempre respondes en español y nunca omites información relevante del texto original.'},
           {role:'user', content:prompt}
         ]
       })
     });
     const data = await response.json();
-    if(data.error) throw new Error(data.error.message || 'Error de OpenAI');
-    const text = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+    if(data.error) throw new Error(data.error.message || 'Error de la IA');
+    const text = data.content && data.content[0] && data.content[0].text;
     if(!text) throw new Error('Respuesta vacía de la IA');
 
     note.minutaText = text;
@@ -7914,7 +7981,7 @@ OBSERVACIONES
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px">
         <span style="font-size:11px;color:var(--c-text3)">✨ Generada ${formatNoteDate(note.minutaGeneratedAt)}</span>
         <div style="display:flex;gap:6px">
-          <button onclick="copyMinutaText()" style="padding:5px 12px;border-radius:6px;border:1px solid var(--c-border);background:var(--c-bg3);color:var(--c-text2);cursor:pointer;font-size:11px">📋 Copiar</button>
+          <button onclick="copyMinutaText()" style="padding:5px 12px;border-radius:6px;border:1px solid var(--c-border);background:var(--c-bg3);color:var(--c-text2);cursor:pointer;font-size:11px">📋 Copiar con formato</button>
           <button onclick="generarMinuta()" style="padding:5px 12px;border-radius:6px;border:1px solid var(--accent);background:var(--accent-light);color:var(--accent);cursor:pointer;font-size:11px">🔄 Regenerar</button>
         </div>
       </div>
@@ -7976,7 +8043,7 @@ function _generarMinutaLocal(note, btn, minutaDiv) {
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px">
         <span style="font-size:11px;color:var(--c-text3)">📄 Generada localmente · ${formatNoteDate(note.minutaGeneratedAt)}</span>
         <div style="display:flex;gap:6px">
-          <button onclick="copyMinutaText()" style="padding:5px 12px;border-radius:6px;border:1px solid var(--c-border);background:var(--c-bg3);color:var(--c-text2);cursor:pointer;font-size:11px">📋 Copiar</button>
+          <button onclick="copyMinutaText()" style="padding:5px 12px;border-radius:6px;border:1px solid var(--c-border);background:var(--c-bg3);color:var(--c-text2);cursor:pointer;font-size:11px">📋 Copiar con formato</button>
           <button onclick="generarMinuta()" style="padding:5px 12px;border-radius:6px;border:1px solid var(--accent);background:var(--accent-light);color:var(--accent);cursor:pointer;font-size:11px">🔄 Regenerar</button>
         </div>
       </div>
@@ -8217,15 +8284,39 @@ function buildNotas() {
           <input placeholder="#urgente → Enter para agregar" onkeydown="addNoteTag(event)" class="note-field-inp"/>
         </div>
 
-        <!-- Texto de notas -->
+        <!-- Texto de notas — Editor enriquecido -->
         <div>
           <div style="font-size:11px;font-weight:600;color:var(--c-text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">
             📄 Notas de la junta
             <span id="voiceInterim" style="color:var(--accent);font-weight:400;font-style:italic;font-size:11px;margin-left:8px"></span>
           </div>
-          <textarea id="noteBody" placeholder="Escribe o dicta las notas de la junta aquí...&#10;&#10;Tip: Usa los botones ✅ Acuerdo y 📌 Pendiente para estructurar,&#10;o activa 🎙️ Voz para dictar."
-            oninput="autoSaveNote()"
-            style="width:100%;min-height:220px;padding:12px 14px;border:1px solid var(--c-border);border-radius:var(--radius-sm);background:var(--c-bg2);color:var(--c-text);font-size:13px;font-family:'DM Sans',sans-serif;line-height:1.7;resize:vertical;box-sizing:border-box;outline:none">${(activeNote.body||'').replace(/</g,'&lt;')}</textarea>
+          <!-- Toolbar de formato -->
+          <div id="noteRichToolbar" style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:6px 10px;background:var(--c-bg3);border:1px solid var(--c-border);border-bottom:none;border-radius:var(--radius-sm) var(--radius-sm) 0 0">
+            <button onclick="noteCmd('bold')" title="Negrita" style="min-width:28px;height:26px;border:1px solid var(--c-border);border-radius:4px;background:var(--c-bg2);color:var(--c-text);cursor:pointer;font-weight:700;font-size:12px;padding:0 6px">B</button>
+            <button onclick="noteCmd('italic')" title="Cursiva" style="min-width:28px;height:26px;border:1px solid var(--c-border);border-radius:4px;background:var(--c-bg2);color:var(--c-text);cursor:pointer;font-style:italic;font-size:12px;padding:0 6px">I</button>
+            <button onclick="noteCmd('underline')" title="Subrayado" style="min-width:28px;height:26px;border:1px solid var(--c-border);border-radius:4px;background:var(--c-bg2);color:var(--c-text);cursor:pointer;text-decoration:underline;font-size:12px;padding:0 6px">U</button>
+            <div style="width:1px;height:18px;background:var(--c-border);margin:0 2px"></div>
+            <button onclick="noteCmd('insertUnorderedList')" title="Viñetas" style="min-width:28px;height:26px;border:1px solid var(--c-border);border-radius:4px;background:var(--c-bg2);color:var(--c-text);cursor:pointer;font-size:13px;padding:0 6px">☰</button>
+            <button onclick="noteCmd('insertOrderedList')" title="Lista numerada" style="min-width:28px;height:26px;border:1px solid var(--c-border);border-radius:4px;background:var(--c-bg2);color:var(--c-text);cursor:pointer;font-size:12px;padding:0 6px">1≡</button>
+            <div style="width:1px;height:18px;background:var(--c-border);margin:0 2px"></div>
+            <select onchange="noteColor(this.value);this.value=''" title="Color de texto" style="height:26px;border:1px solid var(--c-border);border-radius:4px;background:var(--c-bg2);color:var(--c-text);cursor:pointer;font-size:11px;padding:0 4px">
+              <option value="">🎨 Color</option>
+              <option value="#e05252">🔴 Rojo</option>
+              <option value="#22a566">🟢 Verde</option>
+              <option value="#2d7dd2">🔵 Azul</option>
+              <option value="#e0a752">🟡 Amarillo</option>
+              <option value="#7c5cbf">🟣 Morado</option>
+              <option value="#c9732a">🟠 Naranja</option>
+              <option value="">⬛ Negro</option>
+            </select>
+            <div style="width:1px;height:18px;background:var(--c-border);margin:0 2px"></div>
+            <button onclick="noteClearFormat()" title="Limpiar formato" style="min-width:28px;height:26px;border:1px solid var(--c-border);border-radius:4px;background:var(--c-bg2);color:var(--c-text3);cursor:pointer;font-size:11px;padding:0 6px">✕</button>
+          </div>
+          <div id="noteBody"
+            contenteditable="true"
+            oninput="autoSaveNoteRich()"
+            onkeydown="handleNoteBodyKeydown(event)"
+            style="width:100%;min-height:220px;padding:12px 14px;border:1px solid var(--c-border);border-top:none;border-radius:0 0 var(--radius-sm) var(--radius-sm);background:var(--c-bg2);color:var(--c-text);font-size:13px;font-family:'DM Sans',sans-serif;line-height:1.7;resize:vertical;box-sizing:border-box;outline:none;overflow-y:auto">${(activeNote.body||'')}</div>
         </div>
 
         <!-- Minuta IA -->
@@ -8245,7 +8336,7 @@ function buildNotas() {
               ? `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px">
                   <span style="font-size:11px;color:var(--c-text3)">✨ Generada ${formatNoteDate(activeNote.minutaGeneratedAt)}</span>
                   <div style="display:flex;gap:6px">
-                    <button onclick="copyMinutaText()" style="padding:5px 12px;border-radius:6px;border:1px solid var(--c-border);background:var(--c-bg3);color:var(--c-text2);cursor:pointer;font-size:11px">📋 Copiar</button>
+                    <button onclick="copyMinutaText()" style="padding:5px 12px;border-radius:6px;border:1px solid var(--c-border);background:var(--c-bg3);color:var(--c-text2);cursor:pointer;font-size:11px">📋 Copiar con formato</button>
                     <button onclick="generarMinuta()" style="padding:5px 12px;border-radius:6px;border:1px solid var(--accent);background:var(--accent-light);color:var(--accent);cursor:pointer;font-size:11px">🔄 Regenerar</button>
                   </div>
                 </div>
@@ -8270,6 +8361,13 @@ function buildNotas() {
       /* ── Minuta render ── */
       .minuta-render{font-size:13px;color:var(--c-text);line-height:1.7}
       .minuta-render li{margin-left:8px}
+      /* Rich note editor */
+      #noteBody[contenteditable]:focus{outline:none;border-color:var(--accent) !important;box-shadow:0 0 0 2px var(--accent-light)}
+      #noteBody[contenteditable] ul{margin-left:18px;padding-left:4px}
+      #noteBody[contenteditable] ol{margin-left:18px;padding-left:4px}
+      #noteBody[contenteditable] li{margin:2px 0}
+      #noteRichToolbar button:hover{background:var(--accent-light) !important;border-color:var(--accent) !important;color:var(--accent) !important}
+      #noteRichToolbar button:active{transform:scale(0.95)}
 
       /* ── Layout principal ── */
       .notas-layout{display:flex;height:calc(100vh - 108px);overflow:hidden}
