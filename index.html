@@ -1197,7 +1197,7 @@ console.log("Firebase compat cargado OK");
   <aside class="sidebar">
     <div class="sb-logo">
       <div class="logo-box" id="logoBox">HQ</div>
-      <div><div class="logo-name">HQ Centro</div><div class="logo-sub">de Control <span style="font-size:9px;color:var(--accent);font-weight:700;letter-spacing:.3px">v8.7</span></div></div>
+      <div><div class="logo-name">HQ Centro</div><div class="logo-sub">de Control <span style="font-size:9px;color:var(--accent);font-weight:700;letter-spacing:.3px">v8.8</span></div></div>
     </div>
 
     <div class="ctx-section">
@@ -1238,7 +1238,7 @@ console.log("Firebase compat cargado OK");
   <main class="main">
     <div class="topbar">
       <div class="topbar-title" id="topTitle">📊 Dashboard</div>
-      <span id="mobileVersion" style="font-size:9px;color:var(--c-text3);display:none">v8.7</span>
+      <span id="mobileVersion" style="font-size:9px;color:var(--c-text3);display:none">v8.8</span>
       <div class="search-wrap">
         <span style="color:var(--c-text3);font-size:14px">🔍</span>
         <input placeholder="Buscar tareas, etiquetas..." oninput="doSearch(this.value)"/>
@@ -7908,13 +7908,13 @@ async function _generarMinutaOpenAI(note, apiKey, btn, minutaDiv) {
   const prompt = `Eres un redactor ejecutivo corporativo experto. Tu tarea es tomar las notas crudas de una reunión y transformarlas en una minuta ejecutiva profesional en español, mejorando la redacción para que suene formal, clara y bien estructurada.
 
 DATOS DE LA REUNIÓN:
-- Asunto: \${note.title || 'Reunión de trabajo'}
-- Fecha: \${formatNoteDate(note.createdAt)}
-- Participantes: \${(note.participants||[]).join(', ') || 'No especificados'}
-\${(note.tags||[]).length ? '- Temas: ' + note.tags.join(', ') : ''}
+- Asunto: ${note.title || 'Reunión de trabajo'}
+- Fecha: ${formatNoteDate(note.createdAt)}
+- Participantes: ${(note.participants||[]).join(', ') || 'No especificados'}
+${(note.tags||[]).length ? '- Temas: ' + note.tags.join(', ') : ''}
 
 NOTAS DE LA REUNIÓN:
-\${note.body}
+${note.body}
 
 INSTRUCCIONES:
 1. MEJORA LA REDACCIÓN: Corrige ortografía, gramática y estilo. Transforma el lenguaje informal en tono ejecutivo formal, sin perder el significado original.
@@ -8648,7 +8648,7 @@ function buildConfiguracion() {
 
     <!-- Versión -->
     <div style="text-align:center;font-size:11px;color:var(--c-text3);padding-bottom:20px">
-      HQ Centro de Control v8.7 · Firebase Spark · GitHub Pages
+      HQ Centro de Control v8.8 · Firebase Spark · GitHub Pages
     </div>
 
   </div>`;
