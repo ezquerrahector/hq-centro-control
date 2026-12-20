@@ -1,21 +1,48 @@
 // ══════════════════════════════════════════════════════
-// HQ Centro de Control — Service Worker v1.0
-// Maneja notificaciones push en segundo plano
+// HQ Centro de Control — Service Worker v1.1
+// Notificaciones en segundo plano + app instalable (PWA)
+// Los datos (Firestore) NO se guardan en caché: siempre van a la red.
 // ══════════════════════════════════════════════════════
 
-const CACHE_NAME = 'hq-centro-v1';
+const CACHE_NAME = 'hq-centro-v2';
+const SHELL = ['./', './index.html', './manifest.json', './icon.png', './icons/icon-192.png', './icons/icon-512.png'];
 const APP_URL = 'https://ezquerrahector.github.io/hq-centro-control/';
 
 // Instalación del SW
 self.addEventListener('install', event => {
   console.log('[SW] Instalado');
+  event.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(SHELL)).catch(() => {}));
   self.skipWaiting();
 });
 
 // Activación
 self.addEventListener('activate', event => {
   console.log('[SW] Activado');
-  event.waitUntil(clients.claim());
+  event.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))
+      .then(() => clients.claim())
+  );
+});
+
+// Red primero para archivos propios de la app; la caché solo se usa sin conexión.
+// Peticiones a otros dominios (Firestore, Google Fonts, etc.) no se tocan.
+self.addEventListener('fetch', event => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin || !url.pathname.startsWith('/hq-centro-control/')) return;
+  event.respondWith(
+    fetch(req)
+      .then(res => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then(c => c.put(req, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(req).then(r => r || (req.mode === 'navigate' ? caches.match('./index.html') : undefined)))
+  );
 });
 
 // Manejar clic en notificación — abrir la app
