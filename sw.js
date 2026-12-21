@@ -1,10 +1,10 @@
 // ══════════════════════════════════════════════════════
-// HQ Centro de Control — Service Worker v1.2
+// HQ Centro de Control — Service Worker v1.3
 // Notificaciones en segundo plano + app instalable (PWA)
 // Los datos (Firestore) NO se guardan en caché: siempre van a la red.
 // ══════════════════════════════════════════════════════
 
-const CACHE_NAME = 'hq-centro-v3';
+const CACHE_NAME = 'hq-centro-v4';
 const SHELL = ['./', './index.html', './manifest.json', './icon.png', './icons/icon-192.png', './icons/icon-512.png'];
 const APP_URL = 'https://ezquerrahector.github.io/hq-centro-control/';
 
