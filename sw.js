@@ -1,10 +1,10 @@
 // ══════════════════════════════════════════════════════
-// HQ Centro de Control — Service Worker v1.1
+// HQ Centro de Control — Service Worker v1.2
 // Notificaciones en segundo plano + app instalable (PWA)
 // Los datos (Firestore) NO se guardan en caché: siempre van a la red.
 // ══════════════════════════════════════════════════════
 
-const CACHE_NAME = 'hq-centro-v2';
+const CACHE_NAME = 'hq-centro-v3';
 const SHELL = ['./', './index.html', './manifest.json', './icon.png', './icons/icon-192.png', './icons/icon-512.png'];
 const APP_URL = 'https://ezquerrahector.github.io/hq-centro-control/';
 
@@ -33,7 +33,7 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin || !url.pathname.startsWith('/hq-centro-control/')) return;
   event.respondWith(
-    fetch(req)
+    fetch(req, { cache: 'no-store' })
       .then(res => {
         if (res && res.ok) {
           const copy = res.clone();
