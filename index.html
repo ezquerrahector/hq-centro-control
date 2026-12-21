@@ -777,6 +777,78 @@ textarea.form-inp{resize:vertical;min-height:65px;}
   .ptr-indicator{display:flex;}
 }
 
+
+/* ══════════════════════════════════════════════
+   v9.0 — VISTA LIMPIA EN CELULAR Y TABLETA TÁCTIL
+   Fila = círculo + título + avance. Acciones dentro de la tarea.
+══════════════════════════════════════════════ */
+.tree-opts-toggle,.topbar-more-btn{display:none;}
+.tree-expand.tree-expand-r{border:none;background:transparent;color:var(--c-text3);}
+.sd-sheet .sd-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;line-height:1.25;color:var(--c-text);}
+.sd-crumb{font-size:12px;color:var(--c-text3);margin-bottom:8px;cursor:pointer;}
+.sd-pills{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0;}
+.sd-pill{display:flex;align-items:center;gap:8px;padding:12px 14px;border-radius:14px;border:1px solid var(--c-border);background:var(--c-bg2);font-size:14px;color:var(--c-text);cursor:pointer;font-family:'DM Sans',sans-serif;text-align:left;box-shadow:0 1px 3px rgba(0,0,0,.04);}
+.sd-pill.full{grid-column:1/-1;}
+.sd-pill.danger{color:#e05252;}
+.sd-lbl{font-size:12px;letter-spacing:.06em;color:var(--c-text3);text-transform:uppercase;margin:18px 0 8px;}
+.sd-row{display:flex;align-items:flex-start;gap:12px;padding:11px 2px;border-bottom:1px solid var(--c-border);}
+.sd-row .sd-txt{flex:1;font-size:15px;color:var(--c-text);line-height:1.35;cursor:pointer;}
+.sd-row .sd-txt.done{text-decoration:line-through;color:var(--c-text3);}
+.sd-row .sd-date{font-size:11px;color:var(--c-text3);display:block;margin-top:2px;}
+.sd-circle{width:22px;height:22px;border-radius:50%;border:2px solid var(--c-border2);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;cursor:pointer;margin-top:1px;}
+.sd-circle.checked{background:var(--accent);border-color:var(--accent);}
+.sd-add{display:flex;align-items:center;gap:12px;padding:12px 2px;}
+.sd-add input{flex:1;border:none;outline:none;background:transparent;font-size:15px;font-family:'DM Sans',sans-serif;color:var(--c-text);}
+.sd-notes{font-size:14px;color:var(--c-text2);line-height:1.5;white-space:pre-wrap;background:var(--c-bg3);border-radius:12px;padding:12px 14px;}
+.sd-chip{display:inline-block;font-size:12px;padding:4px 10px;border-radius:14px;margin:0 6px 6px 0;}
+.topbar-menu{display:none;}
+
+@media (max-width:820px), (pointer:coarse){
+  /* Fila de tarea (nivel 1) */
+  .tree-task{border-radius:14px;margin-bottom:10px;}
+  .tree-task-hdr{padding:14px 10px 14px 14px;gap:12px;}
+  .tree-task-hdr .drag-handle,.tree-task-actions{display:none !important;}
+  .tree-task-check{width:24px;height:24px;margin-left:0;}
+  .tree-task-title{font-size:15px;font-weight:600;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.3;}
+  .tree-task-meta{gap:6px;margin-top:4px;}
+  .tree-task-meta .tag-pill{font-size:0 !important;padding:0 !important;width:16px;height:3px;border-radius:2px;background:currentColor !important;display:inline-block;}
+  .tree-task-meta .tt-proj,.tree-task-meta .tt-ctx,.tree-task-meta .tt-bar{display:none !important;}
+  .tree-task-meta .tt-count{font-size:12px;color:var(--c-text3);}
+  .tree-expand.tree-expand-r{width:40px;height:40px;font-size:13px;margin:0;}
+  /* Pendientes (nivel 2) */
+  .tree-sub-item{padding:12px 10px 12px 22px;gap:12px;align-items:flex-start;}
+  .tree-sub-item .sub-drag-handle,.tree-sub-actions{display:none !important;}
+  .tree-sub-item .sub-check-sm{width:22px;height:22px;flex-shrink:0;}
+  .tree-sub-title{font-size:14px;line-height:1.35;cursor:pointer;}
+  .tree-sub-item>.tree-expand.tree-expand-r{width:34px;height:34px;}
+  .tree-sub-item>.tree-expand[style*="hidden"]{display:none;}
+  /* Avances (nivel 3) */
+  .tree-subsub-item{padding:9px 10px 9px 4px;gap:10px;}
+  .tree-subsub-item .sub-drag-handle{display:none !important;}
+  .tree-subsub-title{font-size:13px;cursor:pointer;}
+  .tree-subsub-add-row{display:none !important;}
+  .tree-add-row .tree-add-inp{font-size:14px;}
+  .tree-add-row button{display:none;}
+  /* Barra de opciones colapsable */
+  .tree-toolbar{padding:6px 8px;}
+  .tree-toolbar>*:not(.tree-opts-toggle){display:none !important;}
+  .tree-toolbar.open>*:not(.tree-toolbar-label){display:inline-flex !important;}
+  .tree-opts-toggle{display:inline-flex;align-items:center;gap:6px;border:none;background:transparent;color:var(--c-text2);font-size:13px;font-family:'DM Sans',sans-serif;padding:6px 4px;cursor:pointer;}
+  .content{padding-bottom:110px !important;}
+}
+
+@media (max-width:600px){
+  /* Encabezado: solo título, ⋯ y Nueva tarea */
+  .topbar{position:relative;}
+  .topbar-actions .btn-icon,.topbar-actions .topbar-quickbtns{display:none !important;}
+  .topbar-more-btn{display:flex;width:36px;height:36px;border-radius:50%;border:1px solid var(--c-border);background:var(--c-bg2);align-items:center;justify-content:center;font-size:18px;color:var(--c-text2);cursor:pointer;flex-shrink:0;}
+  .topbar-menu{position:absolute;top:100%;right:10px;z-index:500;background:var(--c-bg2);border:1px solid var(--c-border);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:6px;min-width:230px;}
+  .topbar.more-open .topbar-menu{display:block;}
+  .topbar-menu button{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:none;background:transparent;font-size:15px;font-family:'DM Sans',sans-serif;color:var(--c-text);border-radius:10px;cursor:pointer;text-align:left;}
+  .topbar-menu button:active{background:var(--c-bg3);}
+  #mobileVersion{display:none !important;}
+  .sd-sheet{padding:18px 18px 40px !important;}
+}
 </style>
 <!-- EmailJS para recordatorios por correo -->
 <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
@@ -1209,7 +1281,7 @@ console.log("Firebase compat cargado OK");
   <aside class="sidebar">
     <div class="sb-logo">
       <div class="logo-box" id="logoBox">HQ</div>
-      <div><div class="logo-name">HQ Centro</div><div class="logo-sub">de Control <span style="font-size:9px;color:var(--accent);font-weight:700;letter-spacing:.3px">v8.9</span></div></div>
+      <div><div class="logo-name">HQ Centro</div><div class="logo-sub">de Control <span style="font-size:9px;color:var(--accent);font-weight:700;letter-spacing:.3px">v9.0</span></div></div>
     </div>
 
     <div class="ctx-section">
@@ -1250,7 +1322,7 @@ console.log("Firebase compat cargado OK");
   <main class="main">
     <div class="topbar">
       <div class="topbar-title" id="topTitle">📊 Dashboard</div>
-      <span id="mobileVersion" style="font-size:9px;color:var(--c-text3);display:none">v8.9</span>
+      <span id="mobileVersion" style="font-size:9px;color:var(--c-text3);display:none">v9.0</span>
       <div class="search-wrap">
         <span style="color:var(--c-text3);font-size:14px">🔍</span>
         <input placeholder="Buscar tareas, etiquetas..." oninput="doSearch(this.value)"/>
@@ -1270,7 +1342,18 @@ console.log("Firebase compat cargado OK");
           style="padding:7px 12px;border-radius:var(--radius-sm);border:1px solid var(--c-border);background:var(--c-bg3);color:var(--c-text2);cursor:pointer;font-size:12px;font-weight:600;white-space:nowrap;flex-shrink:0">
           📅 Evento
         </button>
+        <button class="topbar-more-btn" title="Más opciones" onclick="event.stopPropagation();document.querySelector('.topbar').classList.toggle('more-open')">⋯</button>
         <button class="btn-primary" onclick="openTaskModal()">＋ Nueva tarea</button>
+      </div>
+      <div class="topbar-menu" onclick="document.querySelector('.topbar').classList.remove('more-open')">
+        <button onclick="reloadFromFirebase()">🔄 Recargar datos</button>
+        <button onclick="openNotifConfig()">🔔 Notificaciones</button>
+        <button onclick="openEmailConfig()">📧 Recordatorios por correo</button>
+        <button onclick="exportToExcel()">📊 Exportar a Excel</button>
+        <button onclick="document.getElementById('importFileInp').click()">📥 Importar</button>
+        <button onclick="gotoView('notas',null);setTimeout(newNote,150)">📝 Nueva nota</button>
+        <button onclick="openEventModal(null,TODAY)">📅 Nuevo evento</button>
+        <div style="font-size:11px;color:var(--c-text3);padding:6px 14px">HQ Centro de Control v9.0</div>
       </div>
     </div>
 
@@ -2216,7 +2299,7 @@ const treeState = {}; // taskId -> {open: bool, subs: {subId -> {open: bool}}}
 function getTreeState(taskId, subId) {
   if(!treeState[taskId]) treeState[taskId] = {open: true, subs: {}};
   if(subId !== undefined) {
-    if(!treeState[taskId].subs[subId]) treeState[taskId].subs[subId] = {open: true};
+    if(!treeState[taskId].subs[subId]) treeState[taskId].subs[subId] = {open: false};
     return treeState[taskId].subs[subId];
   }
   return treeState[taskId];
@@ -2281,7 +2364,8 @@ function toggleTreeSub(taskId, subId) {
 
 function buildList(todayOnly){
   // Toolbar
-  const toolbar = `<div class="tree-toolbar">
+  const toolbar = `<div class="tree-toolbar ${window._treeOptsOpen?'open':''}">
+    <button class="tree-opts-toggle" onclick="window._treeOptsOpen=!window._treeOptsOpen;this.parentElement.classList.toggle('open')">⚙️ Opciones de la lista ${window._treeOptsOpen?'▴':'▾'}</button>
     <span class="tree-toolbar-label">Vista árbol:</span>
     <button class="tree-btn" onclick="treeExpandAll()">📂 Expandir todo</button>
     <button class="tree-btn" onclick="treeCollapseSubsOnly()">📋 Colapsar sub-subtareas</button>
@@ -2371,10 +2455,10 @@ function buildTreeTask(t) {
   const dl      = t.date===TODAY?'🟢 Hoy':(t.date?'📅 '+t.date:'');
   const dlClick = t.date?`onclick="event.stopPropagation();gotoCalendarDay('${t.date}')" style="cursor:pointer" title="Ver en calendario: ${t.date}"`:'';
   const ctxC    = contexts.find(c=>c.id===t.ctx);
-  const ctxBadge= curCtxFilter==='all'&&ctxC?`<span style="font-size:9px;padding:1px 5px;border-radius:10px;background:${ctxC.color}22;color:${ctxC.color}">${ctxC.icon}</span>`:'';
+  const ctxBadge= curCtxFilter==='all'&&ctxC?`<span class="tt-ctx" style="font-size:9px;padding:1px 5px;border-radius:10px;background:${ctxC.color}22;color:${ctxC.color}">${ctxC.icon}</span>`:'';
   const tagHTML = (t.tags||[]).map(tag=>{const c=tagColor(tag);return`<span class="tag-pill" style="background:${c}22;color:${c};cursor:pointer" title="Buscar: ${tag}" onclick="event.stopPropagation();doTagSearch('${tag}')">${tag}</span>`;}).join('');
   const pj      = t.projId?projects.find(p=>p.id===t.projId):null;
-  const pjl     = pj?`<span style="font-size:9px;color:var(--c-text3);background:var(--c-bg3);padding:1px 5px;border-radius:3px;cursor:pointer" title="Ver proyecto: ${pj.name}" onclick="event.stopPropagation();gotoProject('${pj.id}')">📁${pj.name.slice(0,16)}</span>`:'';
+  const pjl     = pj?`<span class="tt-proj" style="font-size:9px;color:var(--c-text3);background:var(--c-bg3);padding:1px 5px;border-radius:3px;cursor:pointer" title="Ver proyecto: ${pj.name}" onclick="event.stopPropagation();gotoProject('${pj.id}')">📁${pj.name.slice(0,16)}</span>`:'';
   const recurBadge = t.recurring&&t.recurring!=='none'?`<span style="font-size:10px;color:var(--c-text3)">🔁</span>`:'';
   const attBadge   = t.attachments&&t.attachments.length?`<span style="font-size:10px;color:var(--c-text3)">📎${t.attachments.length}</span>`:'';
   const isReviewedToday = t.reviewedDate === TODAY;
@@ -2383,10 +2467,10 @@ function buildTreeTask(t) {
   // Barra de progreso subtareas
   const pct    = subTot ? Math.round(subDone/subTot*100) : 0;
   const progBar= subTot ? `<div style="display:flex;align-items:center;gap:5px">
-    <div style="width:50px;height:3px;background:var(--c-border);border-radius:2px;overflow:hidden">
+    <div class="tt-bar" style="width:50px;height:3px;background:var(--c-border);border-radius:2px;overflow:hidden">
       <div style="height:100%;width:${pct}%;background:var(--accent);border-radius:2px"></div>
     </div>
-    <span style="font-size:10px;color:var(--c-text3)">${subDone}/${subTot}</span>
+    <span class="tt-count" style="font-size:10px;color:var(--c-text3)">${subDone}/${subTot}</span>
   </div>` : '';
 
   // Subtareas
@@ -2439,7 +2523,7 @@ function buildTreeTask(t) {
 function buildTreeSubs(task, taskOpen) {
   return (task.subtasks||[]).map(s => {
     const st       = getTreeState(task.id, s.id);
-    const isOpen   = st.open !== false;
+    const isOpen   = st.open === true;
     const hasSubsub= (s.subsubtasks||[]).length > 0;
     const prio     = s.priority||'none';
     const doneCls  = s.done ? 'done' : '';
@@ -2473,6 +2557,7 @@ function buildTreeSubs(task, taskOpen) {
         onclick="event.stopPropagation();toggleSubDone(${task.id},'${s.id}')">${s.done?'✓':''}</div>
       <div class="tree-sub-info">
         <div class="tree-sub-title ${doneCls}"
+          onclick="if(isTouchUI()){event.stopPropagation();openSubDetail(${task.id},'${s.id}')}"
           ondblclick="event.stopPropagation();inlineEditSubtask(${task.id},'${s.id}',this)"
           title="Doble clic para editar">${s.title||s.text||''}</div>
         <div class="tree-sub-meta">${tagHTML}${pMark?`<span style="font-size:10px">${pMark}</span>`:''}${s.date?`<span class="sub-date">📅 ${s.date}</span>`:''}${ssProgBar}</div>
@@ -2511,6 +2596,7 @@ function buildTreeSubsubs(taskId, sub, subOpen) {
       <div class="subsub-check ${ss.done?'checked':''}"
         onclick="event.stopPropagation();toggleSubSubDone(${taskId},'${sub.id}','${ss.id}')">${ss.done?'✓':''}</div>
       <span class="tree-subsub-title ${doneCls}"
+        onclick="if(isTouchUI()){event.stopPropagation();openSubModal('subsub',${taskId},'${sub.id}','${ss.id}')}"
         ondblclick="event.stopPropagation();inlineEditSubsub(${taskId},'${sub.id}','${ss.id}',this)"
         title="Doble clic para editar">${ss.title||''}</span>
       ${pMark?`<span style="font-size:10px">${pMark}</span>`:''}
@@ -3899,6 +3985,7 @@ async function emptyTrashAll() {
 // ══════════════════════════════════════════════════════
 function openDetail(id){
   const t=tasks.find(x=>x.id===id);if(!t)return;
+  _detailOpenId=id; _subDetail=null;
   const proj=t.projId?projects.find(p=>p.id===t.projId):null;
   const ctxC=contexts.find(c=>c.id===t.ctx);
   const prioLbl={high:'🔴 Alta',medium:'🟡 Media',low:'🔵 Baja',none:'⚪ Sin prioridad'};
@@ -3916,6 +4003,10 @@ function openDetail(id){
       <button class="btn-primary" style="flex:1;font-size:12px;padding:7px" onclick="closeDetail();openTaskModal(${t.id})">✏️ Editar</button>
       <button class="btn-primary" style="flex:1;font-size:12px;padding:7px;background:${t.done?'var(--c-bg3)':'#22a566'};color:${t.done?'var(--c-text)':'#fff'};border-color:${t.done?'var(--c-border2)':'#22a566'}" onclick="${t.done?'restoreTask':'completeTask'}(${t.id});closeDetail()">${t.done?'↩️ Recuperar':'✅ Completar'}</button>
       <button style="padding:7px 12px;border:1px solid #e05252;background:transparent;color:#e05252;border-radius:var(--radius-sm);cursor:pointer;font-size:13px" onclick="deleteTask(${t.id});closeDetail()">🗑️</button>
+    </div>
+    <div style="display:flex;gap:6px;margin:-6px 0 14px">
+      <button class="tree-btn" style="flex:1;padding:8px" onclick="markReviewed(${t.id});setTimeout(()=>openDetail(${t.id}),60)">${t.reviewedDate===TODAY?'👁️ Quitar revisada':'👁 Marcar revisada hoy'}</button>
+      <button class="tree-btn" style="flex:1;padding:8px" onclick="closeDetail();duplicateTask(${t.id})">⧉ Duplicar</button>
     </div>
 
     ${t.notes?`<div style="margin-bottom:16px"><div class="detail-sec-lbl">Notas</div><div class="detail-notes-box">${t.notes}</div></div>`:''}
@@ -3943,7 +4034,7 @@ function openDetail(id){
         <div style="height:4px;background:var(--c-bg3);border-radius:2px;overflow:hidden;margin-bottom:12px">
           <div style="height:100%;width:${Math.round(sdone/stot*100)}%;background:var(--accent);border-radius:2px;transition:width .4s"></div>
         </div>
-        ${t.subtasks.map(s=>buildDetailSubRow(t,s)).join('')}
+        ${isTouchUI()?t.subtasks.map(s=>buildCompactSubRow(t,s)).join(''):t.subtasks.map(s=>buildDetailSubRow(t,s)).join('')}
       `:'<div style="font-size:12px;color:var(--c-text3);padding:6px 0">Sin subtareas. Usa ➕ para agregar.</div>'}
     </div>
 
@@ -3962,7 +4053,51 @@ function openDetail(id){
   document.getElementById('detailOv').classList.add('open');
 }
 
-function closeDetail(){document.getElementById('detailOv').classList.remove('open');}
+function closeDetail(){_detailOpenId=null;_subDetail=null;document.getElementById('detailOv').classList.remove('open');document.getElementById('detailPanel').classList.remove('sd-sheet');}
+let _detailOpenId = null, _subDetail = null;
+function isTouchUI(){return window.matchMedia('(max-width:820px)').matches||window.matchMedia('(pointer:coarse)').matches;}
+document.addEventListener('click',e=>{const tb=document.querySelector('.topbar');if(tb&&tb.classList.contains('more-open')&&!e.target.closest('.topbar-menu,.topbar-more-btn'))tb.classList.remove('more-open');});
+
+// ── FICHA DE UN PENDIENTE (nivel 2): avances, notas y acciones ──
+function _esc(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function openSubDetail(taskId, subId){
+  const t=tasks.find(x=>Number(x.id)===Number(taskId)); if(!t) return;
+  const s=(t.subtasks||[]).find(x=>String(x.id)===String(subId)); if(!s){closeDetail();return;}
+  _detailOpenId=null; _subDetail={taskId:t.id, subId:String(s.id)};
+  const ss=s.subsubtasks||[];
+  const prioLbl={high:'🔴 Alta',medium:'🟡 Media',low:'🔵 Baja',none:'⚪ Sin prioridad'};
+  const tags=(s.tags||[]).map(tag=>{const c=tagColor(tag);return `<span class="sd-chip" style="background:${c}22;color:${c}">${_esc(tag)}</span>`;}).join('');
+  const rows=ss.map(a=>`<div class="sd-row">
+      <div class="sd-circle ${a.done?'checked':''}" onclick="toggleSubSubDone(${t.id},'${s.id}','${a.id}');setTimeout(()=>openSubDetail(${t.id},'${s.id}'),60)">${a.done?'✓':''}</div>
+      <div class="sd-txt ${a.done?'done':''}" onclick="openSubModal('subsub',${t.id},'${s.id}','${a.id}')">${_esc(a.title)}${a.date?`<span class="sd-date">📅 ${a.date}</span>`:''}</div>
+      <button style="border:none;background:transparent;font-size:13px;opacity:.55;padding:4px;cursor:pointer" title="Eliminar avance" onclick="if(confirm('¿Eliminar este avance?')){deleteSubSubtask(${t.id},'${s.id}','${a.id}');setTimeout(()=>openSubDetail(${t.id},'${s.id}'),60)}">🗑️</button>
+    </div>`).join('');
+  const panel=document.getElementById('detailPanel');
+  panel.classList.add('sd-sheet');
+  panel.innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div class="sd-crumb" onclick="openDetail(${t.id})">‹ ${_esc(t.title)}</div>
+      <button class="btn-icon" onclick="closeDetail()">✕</button>
+    </div>
+    <div class="sd-title">${_esc(s.title||s.text||'')}</div>
+    <div class="sd-pills">
+      <button class="sd-pill" onclick="toggleSubDone(${t.id},'${s.id}');setTimeout(()=>openSubDetail(${t.id},'${s.id}'),60)">${s.done?'↩️ Reabrir':'✅ Marcar hecho'}</button>
+      <button class="sd-pill" onclick="openSubModal('sub',${t.id},'${s.id}','${s.id}')">✏️ Editar</button>
+      <button class="sd-pill full danger" onclick="if(confirm('¿Eliminar este pendiente y sus avances?')){deleteSubtaskById(${t.id},'${s.id}');closeDetail()}">🗑️ Eliminar pendiente</button>
+    </div>
+    ${tags?`<div>${tags}</div>`:''}
+    <div style="font-size:13px;color:var(--c-text2);margin-top:6px">${prioLbl[s.priority]||''}${s.date?' · 📅 '+s.date:''}</div>
+    <div class="sd-lbl">Avances ${ss.length?`· ${ss.filter(a=>a.done).length}/${ss.length}`:''}</div>
+    ${rows||'<div style="font-size:13px;color:var(--c-text3);padding:4px 2px">Sin avances todavía.</div>'}
+    <div class="sd-add"><div class="sd-circle"></div>
+      <input id="sdAddInp" placeholder="Agregar avance…" enterkeyhint="done"
+        onkeydown="if(event.key==='Enter'&&this.value.trim()){quickAddSubsub(event,${t.id},'${s.id}',this);setTimeout(()=>openSubDetail(${t.id},'${s.id}'),60)}"/>
+    </div>
+    <div class="sd-lbl">Notas</div>
+    <div class="sd-notes" onclick="openSubModal('sub',${t.id},'${s.id}','${s.id}')">${s.notes?_esc(s.notes):'<span style="color:var(--c-text3)">Toca para agregar notas</span>'}</div>
+  `;
+  document.getElementById('detailOv').classList.add('open');
+}
 
 // ══════════════════════════════════════════════════════
 // TASK MODAL
@@ -4752,7 +4887,8 @@ function doSearch(q){
   if(!q){renderView();return;}
   const ql = q.toLowerCase();
   const res = tasks.filter(t => taskMatchesQuery(t, ql));
-  const toolbar = `<div class="tree-toolbar">
+  const toolbar = `<div class="tree-toolbar ${window._treeOptsOpen?'open':''}">
+    <button class="tree-opts-toggle" onclick="window._treeOptsOpen=!window._treeOptsOpen;this.parentElement.classList.toggle('open')">⚙️ Opciones de la lista ${window._treeOptsOpen?'▴':'▾'}</button>
     <span class="tree-toolbar-label">Vista árbol:</span>
     <button class="tree-btn" onclick="treeExpandAll()">📂 Expandir todo</button>
     <button class="tree-btn" onclick="treeCollapseSubsOnly()">📋 Colapsar sub-subtareas</button>
@@ -6264,6 +6400,20 @@ function menuItem(icon, label, action) {
 
 
 // ── Construir subtarea en el panel de detalle (árbol completo) ──
+// Fila compacta de pendiente en la ficha (celular): tocar abre la ficha del pendiente
+function buildCompactSubRow(t, s){
+  const ss=s.subsubtasks||[];
+  const tags=(s.tags||[]).map(tag=>{const c=tagColor(tag);return `<span class="sd-chip" style="background:${c}22;color:${c};font-size:11px;padding:2px 8px;margin:4px 4px 0 0">${_esc(tag)}</span>`;}).join('');
+  const bar={high:'#e05252',medium:'#e0a752',low:'#52a8e0'}[s.priority]||'transparent';
+  return `<div class="sd-row" style="border-left:3px solid ${bar};padding-left:10px">
+    <div class="sd-circle ${s.done?'checked':''}" onclick="toggleSubDone(${t.id},'${s.id}');setTimeout(()=>openDetail(${t.id}),60)">${s.done?'✓':''}</div>
+    <div class="sd-txt ${s.done?'done':''}" onclick="openSubDetail(${t.id},'${s.id}')">${_esc(s.title||s.text||'')}
+      <div>${tags}${ss.length?`<span style="font-size:11px;color:var(--c-text3);margin-left:4px">📋 ${ss.filter(a=>a.done).length}/${ss.length}</span>`:''}${s.date?`<span style="font-size:11px;color:var(--c-text3);margin-left:6px">📅 ${s.date}</span>`:''}</div>
+    </div>
+    <span style="color:var(--c-text3);font-size:18px;padding-top:2px" onclick="openSubDetail(${t.id},'${s.id}')">›</span>
+  </div>`;
+}
+
 function buildDetailSubRow(task, s) {
   const checkedCls = s.done ? 'checked' : '';
   const doneCls    = s.done ? 'done' : '';
@@ -7387,6 +7537,8 @@ function fbListenAll() {
       if(_detailOpenId !== null) {
         const stillExists = tasks.find(x=>Number(x.id)===Number(_detailOpenId));
         if(stillExists) openDetail(_detailOpenId);
+      } else if(_subDetail && !document.getElementById('subModal').classList.contains('open')) {
+        openSubDetail(_subDetail.taskId, _subDetail.subId);
       }
     }, 80);
 
@@ -8660,7 +8812,7 @@ function buildConfiguracion() {
 
     <!-- Versión -->
     <div style="text-align:center;font-size:11px;color:var(--c-text3);padding-bottom:20px">
-      HQ Centro de Control v8.9 · Firebase Spark · GitHub Pages
+      HQ Centro de Control v9.0 · Firebase Spark · GitHub Pages
     </div>
 
   </div>`;
