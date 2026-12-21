@@ -410,6 +410,10 @@ textarea.form-inp{resize:vertical;min-height:65px;}
 .tree-expand:hover{background:var(--c-bg3);}
 .tree-expand .arr{transition:transform .2s;display:inline-block;}
 .tree-expand.open .arr{transform:rotate(90deg);}
+/* Flecha de expandir a la derecha, lejos del círculo de "hecho", con área de toque amplia */
+.tree-expand.tree-expand-r{width:36px;height:36px;font-size:14px;margin-left:8px;border:1px solid var(--c-border);background:var(--c-bg3);border-radius:10px;align-self:center;margin-right:6px;}
+.tree-sub-item>.tree-expand.tree-expand-r{align-self:flex-start;width:32px;height:32px;}
+@media (pointer:coarse){.tree-task-check{width:24px;height:24px;margin-left:4px;}}
 .tree-task-check{width:18px;height:18px;border-radius:50%;border:2px solid var(--c-border2);flex-shrink:0;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;font-size:9px;}
 .tree-task-check:hover{border-color:var(--accent);}
 .tree-task-check.checked{background:var(--accent);border-color:var(--accent);color:#fff;}
@@ -2405,17 +2409,17 @@ function buildTreeTask(t) {
     ondragend="onTaskDragEnd(event)">
     <div class="tree-task-hdr p-${prio}${isReviewedToday?' reviewed-today':''}" onclick="openDetail(${t.id})">
       <span class="drag-handle" onclick="event.stopPropagation()" title="Arrastra">⠿</span>
-      <button id="treeexp-${t.id}" class="tree-expand ${isOpen&&hasSubs?'open':''}"
-        onclick="event.stopPropagation();toggleTreeTask(${t.id})"
-        style="visibility:${hasSubs?'visible':'hidden'}">
-        <span class="arr">▶</span>
-      </button>
       <div class="tree-task-check ${t.done?'checked':''}"
         onclick="event.stopPropagation();toggleDone(${t.id})">${t.done?'✓':''}</div>
       <div class="tree-task-info">
         <div class="tree-task-title ${doneCls}">${t.title}</div>
         <div class="tree-task-meta">${tagHTML}${pjl}${ctxBadge}${dl?`<span class="task-due ${dc}" ${dlClick}>${dl}</span>`:''}${recurBadge}${attBadge}${progBar}${reviewedBadge}</div>
       </div>
+      <button id="treeexp-${t.id}" class="tree-expand tree-expand-r ${isOpen&&hasSubs?'open':''}"
+        onclick="event.stopPropagation();toggleTreeTask(${t.id})"
+        style="visibility:${hasSubs?'visible':'hidden'}">
+        <span class="arr">▶</span>
+      </button>
       <div class="tree-task-actions" onclick="event.stopPropagation()">
         <button class="tree-act" onclick="openSubModal('sub',${t.id},null,null)" title="Nueva subtarea">➕</button>
         <button class="tree-act" onclick="duplicateTask(${t.id})" title="Duplicar tarea">⧉</button>
@@ -2460,11 +2464,6 @@ function buildTreeSubs(task, taskOpen) {
       ondragover="onSubDragOver(event,${task.id},'${s.id}')"
       ondragleave="onSubDragLeave(event)"
       ondrop="onSubDrop(event,${task.id},'${s.id}')">
-      <button id="treesubexp-${task.id}-${s.id}" class="tree-expand ${isOpen&&hasSubsub?'open':''}"
-        onclick="event.stopPropagation();toggleTreeSub(${task.id},'${s.id}')"
-        style="visibility:${hasSubsub?'visible':'hidden'}">
-        <span class="arr">▶</span>
-      </button>
       <span class="sub-drag-handle" title="Arrastra para reordenar"
         draggable="true"
         ondragstart="onSubDragStart(event,${task.id},'${s.id}')"
@@ -2482,6 +2481,11 @@ function buildTreeSubs(task, taskOpen) {
           ${addSubsubRow}
         </div>
       </div>
+      <button id="treesubexp-${task.id}-${s.id}" class="tree-expand tree-expand-r ${isOpen&&hasSubsub?'open':''}"
+        onclick="event.stopPropagation();toggleTreeSub(${task.id},'${s.id}')"
+        style="visibility:${hasSubsub?'visible':'hidden'}">
+        <span class="arr">▶</span>
+      </button>
       <div class="tree-sub-actions">
         <button class="sub-act-btn" onclick="event.stopPropagation();openSubModal('subsub',${task.id},'${s.id}',null,null)" title="Nueva sub-subtarea">＋</button>
         <button class="sub-act-btn" onclick="event.stopPropagation();openSubModal('sub',${task.id},'${s.id}','${s.id}')" title="Editar subtarea">✏️</button>
