@@ -779,7 +779,7 @@ textarea.form-inp{resize:vertical;min-height:65px;}
 
 
 /* ══════════════════════════════════════════════
-   v9.0 — VISTA LIMPIA EN CELULAR Y TABLETA TÁCTIL
+   v9.1 — VISTA LIMPIA EN CELULAR Y TABLETA TÁCTIL
    Fila = círculo + título + avance. Acciones dentro de la tarea.
 ══════════════════════════════════════════════ */
 .tree-opts-toggle,.topbar-more-btn{display:none;}
@@ -1081,7 +1081,7 @@ console.log("Firebase compat cargado OK");
     <div class="form-grp">
       <label class="form-lbl">Ícono</label>
       <div style="display:flex;gap:7px;flex-wrap:wrap" id="ctxIconPicker">
-        ${['👤','🏦','🌸','💼','🏠','📚','🎯','💡','🚀','⚽','🎨','🏋️','🌿','💰','🎸'].map(e=>`<span style="font-size:20px;cursor:pointer;padding:3px 5px;border-radius:5px;transition:background .15s" onclick="setCtxIcon('${e}',this)">${e}</span>`).join('')}
+        <span style="font-size:20px;cursor:pointer;padding:3px 5px;border-radius:5px;transition:background .15s" onclick="setCtxIcon('👤',this)">👤</span><span style="font-size:20px;cursor:pointer;padding:3px 5px;border-radius:5px;transition:background .15s" onclick="setCtxIcon('🏦',this)">🏦</span><span style="font-size:20px;cursor:pointer;padding:3px 5px;border-radius:5px;transition:background .15s" onclick="setCtxIcon('🌸',this)">🌸</span><span style="font-size:20px;cursor:pointer;padding:3px 5px;border-radius:5px;transition:background .15s" onclick="setCtxIcon('💼',this)">💼</span><span style="font-size:20px;cursor:pointer;padding:3px 5px;border-radius:5px;transition:background .15s" onclick="setCtxIcon('🏠',this)">🏠</span><span style="font-size:20px;cursor:pointer;padding:3px 5px;border-radius:5px;transition:background .15s" onclick="setCtxIcon('📚',this)">📚</span><span style="font-size:20px;cursor:pointer;padding:3px 5px;border-radius:5px;transition:background .15s" onclick="setCtxIcon('🎯',this)">🎯</span><span style="font-size:20px;cursor:pointer;padding:3px 5px;border-radius:5px;transition:background .15s" onclick="setCtxIcon('💡',this)">💡</span><span style="font-size:20px;cursor:pointer;padding:3px 5px;border-radius:5px;transition:background .15s" onclick="setCtxIcon('🚀',this)">🚀</span><span style="font-size:20px;cursor:pointer;padding:3px 5px;border-radius:5px;transition:background .15s" onclick="setCtxIcon('⚽',this)">⚽</span><span style="font-size:20px;cursor:pointer;padding:3px 5px;border-radius:5px;transition:background .15s" onclick="setCtxIcon('🎨',this)">🎨</span><span style="font-size:20px;cursor:pointer;padding:3px 5px;border-radius:5px;transition:background .15s" onclick="setCtxIcon('🏋️',this)">🏋️</span><span style="font-size:20px;cursor:pointer;padding:3px 5px;border-radius:5px;transition:background .15s" onclick="setCtxIcon('🌿',this)">🌿</span><span style="font-size:20px;cursor:pointer;padding:3px 5px;border-radius:5px;transition:background .15s" onclick="setCtxIcon('💰',this)">💰</span><span style="font-size:20px;cursor:pointer;padding:3px 5px;border-radius:5px;transition:background .15s" onclick="setCtxIcon('🎸',this)">🎸</span>
       </div>
     </div>
     <div class="modal-footer">
@@ -1281,7 +1281,7 @@ console.log("Firebase compat cargado OK");
   <aside class="sidebar">
     <div class="sb-logo">
       <div class="logo-box" id="logoBox">HQ</div>
-      <div><div class="logo-name">HQ Centro</div><div class="logo-sub">de Control <span style="font-size:9px;color:var(--accent);font-weight:700;letter-spacing:.3px">v9.0</span></div></div>
+      <div><div class="logo-name">HQ Centro</div><div class="logo-sub">de Control <span style="font-size:9px;color:var(--accent);font-weight:700;letter-spacing:.3px">v9.1</span></div></div>
     </div>
 
     <div class="ctx-section">
@@ -1322,7 +1322,7 @@ console.log("Firebase compat cargado OK");
   <main class="main">
     <div class="topbar">
       <div class="topbar-title" id="topTitle">📊 Dashboard</div>
-      <span id="mobileVersion" style="font-size:9px;color:var(--c-text3);display:none">v9.0</span>
+      <span id="mobileVersion" style="font-size:9px;color:var(--c-text3);display:none">v9.1</span>
       <div class="search-wrap">
         <span style="color:var(--c-text3);font-size:14px">🔍</span>
         <input placeholder="Buscar tareas, etiquetas..." oninput="doSearch(this.value)"/>
@@ -1353,7 +1353,7 @@ console.log("Firebase compat cargado OK");
         <button onclick="document.getElementById('importFileInp').click()">📥 Importar</button>
         <button onclick="gotoView('notas',null);setTimeout(newNote,150)">📝 Nueva nota</button>
         <button onclick="openEventModal(null,TODAY)">📅 Nuevo evento</button>
-        <div style="font-size:11px;color:var(--c-text3);padding:6px 14px">HQ Centro de Control v9.0</div>
+        <div style="font-size:11px;color:var(--c-text3);padding:6px 14px">HQ Centro de Control v9.1</div>
       </div>
     </div>
 
@@ -1424,7 +1424,15 @@ let alarms=[
 // ══════════════════════════════════════════════════════
 // STATE
 // ══════════════════════════════════════════════════════
-let curView='dashboard', curTab='todas', curCtxFilter='all';
+let curView='dashboard', curTab='todas', curCtxFilter='__first'; // al entrar se usa el primero del orden de Gestionar contextos
+// Posición de "Todos los contextos" en la lista (por equipo). Por defecto al final.
+function getAllPos(){ try{ const v=localStorage.getItem('hq_all_pos'); return v===null?999:Number(v); }catch(e){ return 999; } }
+function ctxListWithAll(){ const arr=contexts.slice(); const pos=Math.max(0,Math.min(getAllPos(),arr.length)); arr.splice(pos,0,{id:'all',name:'Todos los contextos',icon:'🌐',color:'#555',_all:true}); return arr; }
+function moveAllCtx(dir){ const pos=Math.max(0,Math.min(getAllPos(),contexts.length)); const n=Math.max(0,Math.min(pos+dir,contexts.length)); try{localStorage.setItem('hq_all_pos',String(n));}catch(e){} renderSidebar(); renderCtxFilterBar(); if(typeof buildCtxEditList==='function'&&document.getElementById('ctxEditList')) buildCtxEditList(); }
+function applyCtxAccent(id){ if(id==='all'){document.documentElement.style.setProperty('--accent','#7c5cbf');document.documentElement.style.setProperty('--accent-light','rgba(124,92,191,0.10)');} else {const c=contexts.find(x=>x.id===id); if(c){document.documentElement.style.setProperty('--accent',c.color);document.documentElement.style.setProperty('--accent-light',c.color+'1a');}} }
+function resolveFirstCtx(){ if(curCtxFilter==='__first' && window._ctxReady && contexts.length){ curCtxFilter=ctxListWithAll()[0].id; return true; } return false; }
+// Si los contextos de la nube tardan, usar los que haya
+setTimeout(()=>{ if(!window._ctxReady){ window._ctxReady=true; if(resolveFirstCtx()){ renderSidebar(); renderCtxFilterBar(); renderView(); } } }, 6000);
 let curProjFilter = null;
 let curSortOrder  = 'order';
 
@@ -1594,7 +1602,15 @@ document.addEventListener('DOMContentLoaded',()=>{
 // ══════════════════════════════════════════════════════
 function renderSidebar(){
   // Context list
-  document.getElementById('ctxList').innerHTML=contexts.map(c=>{
+  resolveFirstCtx();
+  document.getElementById('ctxList').innerHTML=ctxListWithAll().map(c=>{
+    if(c._all) return '<div class="ctx-row">' +
+      '<button class="ctx-btn ' + (curCtxFilter==='all'?'active':'') + '" onclick="filterByCtx(\'all\')">' +
+        '<span class="ctx-dot" style="background:#888"></span><span>🌐 Todos los contextos</span></button>' +
+      '<div class="ctx-row-actions">' +
+        '<button title="Mover arriba" onclick="moveAllCtx(-1)">↑</button>' +
+        '<button title="Mover abajo" onclick="moveAllCtx(1)">↓</button>' +
+      '</div></div>';
     const isActive = c.id===curCtxFilter ? 'active' : '';
     const qid = c.id.replace(/'/g,"");  // sanitizar id
     return '<div class="ctx-row" id="ctxrow-' + qid + '" ' +
@@ -1647,11 +1663,14 @@ function renderSidebar(){
 // ══════════════════════════════════════════════════════
 function renderCtxFilterBar(){
   const bar=document.getElementById('ctxFilterBar');
+  resolveFirstCtx();
+  if(curCtxFilter!=='all' && curCtxFilter!=='__first' && contexts.length && !contexts.find(c=>c.id===curCtxFilter)) curCtxFilter='all';
+  applyCtxAccent(curCtxFilter);
   bar.innerHTML=`<span class="ctx-filter-label">Ver:</span>
-    <div class="ctx-filter-chip ${curCtxFilter==='all'?'active':''}"
-      style="${curCtxFilter==='all'?'background:#555;':''}color:${curCtxFilter==='all'?'#fff':'var(--c-text2)'}"
-      onclick="filterByCtx('all')">🌐 Todos los contextos</div>
-    ${contexts.map(c=>`
+    ${ctxListWithAll().map(c=>c._all?`
+      <div class="ctx-filter-chip ${curCtxFilter==='all'?'active':''}"
+        style="${curCtxFilter==='all'?'background:#555;':''}color:${curCtxFilter==='all'?'#fff':'var(--c-text2)'}"
+        onclick="filterByCtx('all')">🌐 Todos los contextos</div>`:`
       <div class="ctx-filter-chip ${curCtxFilter===c.id?'active':''}"
         style="${curCtxFilter===c.id?'background:'+c.color+';':''}"
         onclick="filterByCtx('${c.id}')">
@@ -1767,7 +1786,10 @@ function renameCtx(id, newName) {
 }
 
 function buildCtxEditList(){
-  document.getElementById('ctxEditList').innerHTML=contexts.map((c,i)=>{
+  document.getElementById('ctxEditList').innerHTML=ctxListWithAll().map((c,i)=>{
+    if(c._all) return '<div class="ctx-edit-item"><span class="ctx-edit-handle"></span><span class="ctx-edit-dot" style="background:#888"></span>' +
+      '<span style="font-size:18px;padding:2px 5px">🌐</span><span style="flex:1;font-size:13px;font-weight:500;color:var(--c-text);padding:2px 4px">Todos los contextos</span>' +
+      '<div class="ctx-edit-actions"><button class="ctx-edit-btn" onclick="moveAllCtx(-1)" title="Subir">↑</button><button class="ctx-edit-btn" onclick="moveAllCtx(1)" title="Bajar">↓</button></div></div>';
     const delBtn = contexts.length>1
       ? '<button class="ctx-edit-btn del" onclick="deleteCtx(\'' + c.id + '\')" title="Eliminar">🗑️</button>'
       : '';
@@ -1965,6 +1987,7 @@ function renderView() {
 }
 
 function _doRenderView() {
+  resolveFirstCtx();
   const c = document.getElementById('content');
   if (!c) return;
   // Guardar scroll para no saltar al tope en cada re-render
@@ -2297,7 +2320,7 @@ function buildTaskCards(list){
 const treeState = {}; // taskId -> {open: bool, subs: {subId -> {open: bool}}}
 
 function getTreeState(taskId, subId) {
-  if(!treeState[taskId]) treeState[taskId] = {open: true, subs: {}};
+  if(!treeState[taskId]) treeState[taskId] = {open: false, subs: {}};
   if(subId !== undefined) {
     if(!treeState[taskId].subs[subId]) treeState[taskId].subs[subId] = {open: false};
     return treeState[taskId].subs[subId];
@@ -7555,10 +7578,12 @@ function fbListenAll() {
     snap.forEach(d => arr.push(Object.assign({}, d.data(), {_fbId: d.id})));
     arr.sort((a,b) => (a.order||0) - (b.order||0));
     contexts = arr;
+    window._ctxReady = true;
+    const _firstNow = resolveFirstCtx();
     renderSidebar();
     renderCtxFilterBar();
     buildProjSelects();
-    if(curView === 'dashboard') renderView();
+    if(curView === 'dashboard' || _firstNow) renderView();
   });
   db.collection('projects').onSnapshot(snap => {
     if(snap.empty) return;
@@ -8812,7 +8837,7 @@ function buildConfiguracion() {
 
     <!-- Versión -->
     <div style="text-align:center;font-size:11px;color:var(--c-text3);padding-bottom:20px">
-      HQ Centro de Control v9.0 · Firebase Spark · GitHub Pages
+      HQ Centro de Control v9.1 · Firebase Spark · GitHub Pages
     </div>
 
   </div>`;
