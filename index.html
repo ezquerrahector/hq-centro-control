@@ -779,7 +779,7 @@ textarea.form-inp{resize:vertical;min-height:65px;}
 
 
 /* ══════════════════════════════════════════════
-   v9.2 — VISTA LIMPIA EN CELULAR Y TABLETA TÁCTIL
+   v9.0 — VISTA LIMPIA EN CELULAR Y TABLETA TÁCTIL
    Fila = círculo + título + avance. Acciones dentro de la tarea.
 ══════════════════════════════════════════════ */
 .tree-opts-toggle,.topbar-more-btn{display:none;}
@@ -1281,7 +1281,7 @@ console.log("Firebase compat cargado OK");
   <aside class="sidebar">
     <div class="sb-logo">
       <div class="logo-box" id="logoBox">HQ</div>
-      <div><div class="logo-name">HQ Centro</div><div class="logo-sub">de Control <span style="font-size:9px;color:var(--accent);font-weight:700;letter-spacing:.3px">v9.2</span></div></div>
+      <div><div class="logo-name">HQ Centro</div><div class="logo-sub">de Control <span style="font-size:9px;color:var(--accent);font-weight:700;letter-spacing:.3px">v9.3</span></div></div>
     </div>
 
     <div class="ctx-section">
@@ -1322,7 +1322,7 @@ console.log("Firebase compat cargado OK");
   <main class="main">
     <div class="topbar">
       <div class="topbar-title" id="topTitle">📊 Dashboard</div>
-      <span id="mobileVersion" style="font-size:9px;color:var(--c-text3);display:none">v9.2</span>
+      <span id="mobileVersion" style="font-size:9px;color:var(--c-text3);display:none">v9.3</span>
       <div class="search-wrap">
         <span style="color:var(--c-text3);font-size:14px">🔍</span>
         <input placeholder="Buscar tareas, etiquetas..." oninput="doSearch(this.value)"/>
@@ -1353,7 +1353,7 @@ console.log("Firebase compat cargado OK");
         <button onclick="document.getElementById('importFileInp').click()">📥 Importar</button>
         <button onclick="gotoView('notas',null);setTimeout(newNote,150)">📝 Nueva nota</button>
         <button onclick="openEventModal(null,TODAY)">📅 Nuevo evento</button>
-        <div style="font-size:11px;color:var(--c-text3);padding:6px 14px">HQ Centro de Control v9.2</div>
+        <div style="font-size:11px;color:var(--c-text3);padding:6px 14px">HQ Centro de Control v9.3</div>
       </div>
     </div>
 
@@ -2519,7 +2519,10 @@ function buildTreeTask(t) {
       <div class="tree-task-check ${t.done?'checked':''}"
         onclick="event.stopPropagation();toggleDone(${t.id})">${t.done?'✓':''}</div>
       <div class="tree-task-info">
-        <div class="tree-task-title ${doneCls}">${t.title}</div>
+        <div class="tree-task-title ${doneCls}"
+          onclick="if(!isTouchUI())event.stopPropagation()"
+          ondblclick="event.stopPropagation();inlineEditTask(${t.id},this)"
+          title="Doble clic para editar">${t.title}</div>
         <div class="tree-task-meta">${tagHTML}${pjl}${ctxBadge}${dl?`<span class="task-due ${dc}" ${dlClick}>${dl}</span>`:''}${recurBadge}${attBadge}${progBar}${reviewedBadge}</div>
       </div>
       <button id="treeexp-${t.id}" class="tree-expand tree-expand-r ${isOpen&&hasSubs?'open':''}"
@@ -2568,6 +2571,7 @@ function buildTreeSubs(task, taskOpen) {
     </div>`;
 
     return `<div class="tree-sub-item p-${prio}" id="treesubparent-${task.id}-${s.id}"
+      onclick="rowOpenSub(event,${task.id},'${s.id}')"
       ondragover="onSubDragOver(event,${task.id},'${s.id}')"
       ondragleave="onSubDragLeave(event)"
       ondrop="onSubDrop(event,${task.id},'${s.id}')">
@@ -2580,7 +2584,7 @@ function buildTreeSubs(task, taskOpen) {
         onclick="event.stopPropagation();toggleSubDone(${task.id},'${s.id}')">${s.done?'✓':''}</div>
       <div class="tree-sub-info">
         <div class="tree-sub-title ${doneCls}"
-          onclick="if(isTouchUI()){event.stopPropagation();openSubDetail(${task.id},'${s.id}')}"
+          onclick="event.stopPropagation();if(isTouchUI()){openSubDetail(${task.id},'${s.id}')}"
           ondblclick="event.stopPropagation();inlineEditSubtask(${task.id},'${s.id}',this)"
           title="Doble clic para editar">${s.title||s.text||''}</div>
         <div class="tree-sub-meta">${tagHTML}${pMark?`<span style="font-size:10px">${pMark}</span>`:''}${s.date?`<span class="sub-date">📅 ${s.date}</span>`:''}${ssProgBar}</div>
@@ -2603,12 +2607,29 @@ function buildTreeSubs(task, taskOpen) {
   }).join('');
 }
 
+// Clic en la fila (fuera del título, círculo, flecha y botones) abre la ficha
+function _rowClickIgnored(e){
+  return !!e.target.closest('input,textarea,select,button,a,.sub-check-sm,.subsub-check,.sub-drag-handle,.tree-sub-actions,.tree-subsub-actions,.task-due');
+}
+function rowOpenSub(e, taskId, subId){
+  if(e.target.closest('.tree-subsubs,.tree-subsub-add-row')) return; // clic dentro de un avance
+  if(_rowClickIgnored(e)) return;
+  e.stopPropagation();
+  openSubDetail(taskId, subId);
+}
+function rowOpenSubsub(e, taskId, subId, ssId){
+  if(_rowClickIgnored(e)) return;
+  e.stopPropagation();
+  openSubModal('subsub', taskId, subId, ssId);
+}
+
 // ── CONSTRUIR SUB-SUBTAREAS EN ÁRBOL ──
 function buildTreeSubsubs(taskId, sub, subOpen) {
   return (sub.subsubtasks||[]).map(ss => {
     const doneCls = ss.done ? 'done' : '';
     const pMark   = {high:'🔴',medium:'🟡',low:'🔵',none:''}[ss.priority||'none']||'';
     return `<div class="tree-subsub-item" id="treesubsub-${taskId}-${sub.id}-${ss.id}"
+      onclick="rowOpenSubsub(event,${taskId},'${sub.id}','${ss.id}')"
       ondragover="onSubSubDragOver(event,${taskId},'${sub.id}','${ss.id}')"
       ondrop="onSubSubDrop(event,${taskId},'${sub.id}','${ss.id}')">
       <span class="sub-drag-handle" title="Arrastra para reordenar"
@@ -2619,7 +2640,7 @@ function buildTreeSubsubs(taskId, sub, subOpen) {
       <div class="subsub-check ${ss.done?'checked':''}"
         onclick="event.stopPropagation();toggleSubSubDone(${taskId},'${sub.id}','${ss.id}')">${ss.done?'✓':''}</div>
       <span class="tree-subsub-title ${doneCls}"
-        onclick="if(isTouchUI()){event.stopPropagation();openSubModal('subsub',${taskId},'${sub.id}','${ss.id}')}"
+        onclick="event.stopPropagation();if(isTouchUI()){openSubModal('subsub',${taskId},'${sub.id}','${ss.id}')}"
         ondblclick="event.stopPropagation();inlineEditSubsub(${taskId},'${sub.id}','${ss.id}',this)"
         title="Doble clic para editar">${ss.title||''}</span>
       ${pMark?`<span style="font-size:10px">${pMark}</span>`:''}
@@ -8838,7 +8859,7 @@ function buildConfiguracion() {
 
     <!-- Versión -->
     <div style="text-align:center;font-size:11px;color:var(--c-text3);padding-bottom:20px">
-      HQ Centro de Control v9.2 · Firebase Spark · GitHub Pages
+      HQ Centro de Control v9.3 · Firebase Spark · GitHub Pages
     </div>
 
   </div>`;
