@@ -779,7 +779,7 @@ textarea.form-inp{resize:vertical;min-height:65px;}
 
 
 /* ══════════════════════════════════════════════
-   v9.1 — VISTA LIMPIA EN CELULAR Y TABLETA TÁCTIL
+   v9.2 — VISTA LIMPIA EN CELULAR Y TABLETA TÁCTIL
    Fila = círculo + título + avance. Acciones dentro de la tarea.
 ══════════════════════════════════════════════ */
 .tree-opts-toggle,.topbar-more-btn{display:none;}
@@ -1281,7 +1281,7 @@ console.log("Firebase compat cargado OK");
   <aside class="sidebar">
     <div class="sb-logo">
       <div class="logo-box" id="logoBox">HQ</div>
-      <div><div class="logo-name">HQ Centro</div><div class="logo-sub">de Control <span style="font-size:9px;color:var(--accent);font-weight:700;letter-spacing:.3px">v9.1</span></div></div>
+      <div><div class="logo-name">HQ Centro</div><div class="logo-sub">de Control <span style="font-size:9px;color:var(--accent);font-weight:700;letter-spacing:.3px">v9.2</span></div></div>
     </div>
 
     <div class="ctx-section">
@@ -1322,7 +1322,7 @@ console.log("Firebase compat cargado OK");
   <main class="main">
     <div class="topbar">
       <div class="topbar-title" id="topTitle">📊 Dashboard</div>
-      <span id="mobileVersion" style="font-size:9px;color:var(--c-text3);display:none">v9.1</span>
+      <span id="mobileVersion" style="font-size:9px;color:var(--c-text3);display:none">v9.2</span>
       <div class="search-wrap">
         <span style="color:var(--c-text3);font-size:14px">🔍</span>
         <input placeholder="Buscar tareas, etiquetas..." oninput="doSearch(this.value)"/>
@@ -1353,7 +1353,7 @@ console.log("Firebase compat cargado OK");
         <button onclick="document.getElementById('importFileInp').click()">📥 Importar</button>
         <button onclick="gotoView('notas',null);setTimeout(newNote,150)">📝 Nueva nota</button>
         <button onclick="openEventModal(null,TODAY)">📅 Nuevo evento</button>
-        <div style="font-size:11px;color:var(--c-text3);padding:6px 14px">HQ Centro de Control v9.1</div>
+        <div style="font-size:11px;color:var(--c-text3);padding:6px 14px">HQ Centro de Control v9.2</div>
       </div>
     </div>
 
@@ -5521,7 +5521,7 @@ function inlineEditTask(id, spanEl) {
   const task = tasks.find(t => Number(t.id) === Number(id));
   if(!task) return;
   
-  const original = task.title;
+  const original = task.title || '';
   const inp = document.createElement('input');
   inp.value = original;
   inp.style.cssText = 'border:none;background:transparent;font-size:13px;font-weight:500;flex:1;outline:none;border-bottom:2px solid var(--accent);width:100%;font-family:DM Sans,sans-serif;color:var(--c-text);padding:2px 0';
@@ -5562,7 +5562,7 @@ function inlineEditSubtask(taskId, subId, spanEl) {
   const sub = task.subtasks.find(s => String(s.id) === String(subId));
   if(!sub) return;
 
-  const original = sub.text;
+  const original = (sub.title != null ? sub.title : (sub.text != null ? sub.text : ''));
   const inp = document.createElement('input');
   inp.value = original;
   inp.style.cssText = 'border:none;background:transparent;font-size:12px;flex:1;outline:none;border-bottom:1.5px solid var(--accent);font-family:DM Sans,sans-serif;color:var(--c-text2);padding:1px 0;width:100%';
@@ -5574,7 +5574,8 @@ function inlineEditSubtask(taskId, subId, spanEl) {
   function save() {
     const newText = inp.value.trim();
     if(newText && newText !== original) {
-      sub.text = newText;
+      sub.title = newText;
+      if(sub.text != null) sub.text = newText;
       fbSaveTask(task);
       toast('✅', 'Subtarea actualizada');
     }
@@ -6176,7 +6177,7 @@ function inlineEditSubsub(taskId, subId, ssId, spanEl) {
   if(!sub) return;
   const ss = sub.subsubtasks && sub.subsubtasks.find(x=>String(x.id)===String(ssId));
   if(!ss) return;
-  const orig = ss.title;
+  const orig = (ss.title != null ? ss.title : (ss.text != null ? ss.text : ''));
   const inp = document.createElement('input');
   inp.value = orig;
   inp.style.cssText = 'border:none;background:transparent;font-size:11px;flex:1;outline:none;border-bottom:1px solid var(--accent);font-family:DM Sans,sans-serif;color:var(--c-text2);padding:1px 0;width:100%';
@@ -8837,7 +8838,7 @@ function buildConfiguracion() {
 
     <!-- Versión -->
     <div style="text-align:center;font-size:11px;color:var(--c-text3);padding-bottom:20px">
-      HQ Centro de Control v9.1 · Firebase Spark · GitHub Pages
+      HQ Centro de Control v9.2 · Firebase Spark · GitHub Pages
     </div>
 
   </div>`;
